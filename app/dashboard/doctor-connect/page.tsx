@@ -72,7 +72,7 @@ export default function DoctorConnectPage() {
             <Card className="overflow-hidden border-rose-100">
               <CardHeader className="bg-rose-50/50">
                 <CardTitle className="text-gray-900">Voice Specialists in Mumbai</CardTitle>
-                <CardDescription>Connect with specialists in your area</CardDescription>
+                <CardDescription>Demo data: these listings are placeholders, not real clinicians.</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="aspect-video relative">

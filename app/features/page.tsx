@@ -27,7 +27,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 const features = [
   {
     title: "AI-Powered Analysis",
-    description: "Our advanced algorithms analyze your voice patterns with 98% accuracy, detecting subtle changes that could indicate potential health issues.",
+    description: "Measures jitter, shimmer and harmonics-to-noise ratio from a sustained vowel with Praat, then screens for laryngitis and vocal polyps with a model evaluated on held-out speakers from the Saarbrücken Voice Database.",
     icon: <BrainCircuit className="h-6 w-6" />,
     color: "from-indigo-500 to-indigo-600",
     darkColor: "from-indigo-400 to-indigo-500"

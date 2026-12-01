@@ -10,7 +10,6 @@ import { FlickeringGrid } from "@/components/ui/flickering-grid";
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { motion } from "framer-motion"
-import { BackgroundBeams } from "@/components/ui/background-beams";
 import { useAuth } from "@/lib/auth-context"
 import { HeadMetadata } from "@/components/head-metadata"
 
@@ -374,12 +373,12 @@ export default function HomePage() {
 
                     <div className="grid grid-cols-2 gap-4 mb-6">
                       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-4 text-center">
-                        <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">98%</div>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">Accuracy</span>
+                        <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">868</div>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">Clinical voice sessions (SVD)</span>
                       </div>
                       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-4 text-center">
-                        <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">25+</div>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">Publications</span>
+                        <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">169</div>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">Held-out test speakers</span>
                       </div>
                     </div>
 
@@ -437,72 +436,6 @@ export default function HomePage() {
         </section>
 
         {/* Testimonials Section with Background Beams */}
-        <section className="relative py-24 sm:py-32 overflow-hidden bg-slate-950">
-          <div className="hidden md:block">
-            <BackgroundBeams className="opacity-40" />
-          </div>
-
-          <div className="container relative z-10 px-4 sm:px-6">
-            <div className="max-w-3xl mx-auto text-center mb-16 md:mb-24">
-              <div className="inline-flex items-center justify-center px-3 py-1 mb-4 rounded-full bg-indigo-900/30 text-indigo-300 text-xs font-medium tracking-wide border border-indigo-800/50">
-                Trusted by Professionals
-              </div>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-semibold text-white mb-6 tracking-tight">
-                Transforming Vocal Health Assessment
-              </h2>
-              <p className="text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
-                Join medical professionals worldwide who trust our platform for fast, accurate vocal analysis
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  quote: "This platform has revolutionized how we detect early signs of vocal disorders. The AI analysis is remarkably accurate.",
-                  author: "Dr. Ashish Pandit",
-                  role: "ENT Specialist",
-                  avatar: "https://randomuser.me/api/portraits/women/44.jpg"
-                },
-                {
-                  quote: "The ability to track vocal changes over time has been invaluable for our patients undergoing voice therapy treatments.",
-                  author: "Prof. Mohit Yadav",
-                  role: "Speech Pathologist",
-                  avatar: "https://randomuser.me/api/portraits/men/32.jpg"
-                },
-                {
-                  quote: "I've been amazed by how the system detects subtle voice changes that would otherwise go unnoticed in routine examinations.",
-                  author: "Dr. Mohnish Sharma",
-                  role: "Neurologist",
-                  avatar: "https://randomuser.me/api/portraits/women/68.jpg"
-                }
-              ].map((testimonial, index) => (
-                <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl shadow-xl p-8 border border-white/10 relative group hover:bg-white/10 transition-all duration-300">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-indigo-500/10 rounded-bl-3xl rounded-tr-2xl -z-10"></div>
-
-                  <div className="mb-6">
-                    {Array(5).fill(0).map((_, i) => (
-                      <svg key={i} className="inline-block w-5 h-5 text-amber-400 fill-current mr-1" viewBox="0 0 24 24">
-                        <path d="M12 17.27L18.18 21L16.54 13.97L22 9.24L14.81 8.63L12 2L9.19 8.63L2 9.24L7.46 13.97L5.82 21L12 17.27Z" />
-                      </svg>
-                    ))}
-                  </div>
-
-                  <blockquote className="text-gray-300 mb-6 leading-relaxed">
-                    "{testimonial.quote}"
-                  </blockquote>
-
-                  <div className="flex items-center">
-                    <img src={testimonial.avatar} alt={testimonial.author} className="w-12 h-12 rounded-full object-cover mr-4 ring-2 ring-indigo-500/30" />
-                    <div>
-                      <div className="font-medium text-white">{testimonial.author}</div>
-                      <div className="text-sm text-indigo-400">{testimonial.role}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
       </Layout>
     </>
   )
