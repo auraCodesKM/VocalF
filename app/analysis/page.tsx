@@ -15,14 +15,8 @@ import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { MultiStepLoader } from "@/components/ui/multi-step-loader"
 
-// Sample phrases for recording
-const PHRASES = [
-  "The human voice is a remarkable instrument that can convey emotions, ideas, and personality through subtle variations in tone, pitch, and rhythm that our technology can analyze with precision.",
-  "Regular monitoring of your vocal health is essential for professionals who rely on their voice daily, such as teachers, singers, public speakers, and customer service representatives who speak for extended periods.",
-  "VocalWell.ai uses advanced machine learning algorithms to detect early warning signs of vocal strain, nodules, polyps, and other voice disorders before they become serious medical conditions requiring intensive treatment.",
-  "When reading this passage, please maintain your normal speaking voice and pace so our system can accurately analyze your vocal patterns, frequency range, and potential signs of fatigue or strain.",
-  "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly nearby, demonstrating a wide range of phonetic sounds that help our system assess your complete vocal profile."
-];
+// The model is trained on a sustained /a/ at normal pitch (Saarbrücken Voice Database protocol)
+const VOWEL_INSTRUCTION = "Take a breath, then say \"aaah\" steadily at your normal pitch and loudness for 3 to 5 seconds."
 
 export default function AnalysisPage() {
   const [file, setFile] = useState<File | null>(null)
@@ -53,15 +47,12 @@ export default function AnalysisPage() {
   const [countdown, setCountdown] = useState<number | null>(null)
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null)
   const [recordingTime, setRecordingTime] = useState(0)
-  const [selectedPhrase, setSelectedPhrase] = useState("")
-  const [currentWordIndex, setCurrentWordIndex] = useState(0)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<BlobPart[]>([])
   const timerRef = useRef<NodeJS.Timeout | null>(null)
-  const phraseWords = selectedPhrase.split(" ")
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB limit
-  const MAX_RECORDING_TIME = 30; // 30 seconds max
+  const MAX_RECORDING_TIME = 8; // a sustained vowel needs 3-5 s; stop automatically at 8 s
 
   useEffect(() => {
     return () => {
@@ -73,17 +64,6 @@ export default function AnalysisPage() {
       }
     }
   }, [audioUrl]);
-
-  // Word highlighting timer
-  useEffect(() => {
-    if (isRecording && selectedPhrase && currentWordIndex < phraseWords.length) {
-      const wordTimer = setTimeout(() => {
-        setCurrentWordIndex(prev => prev + 1);
-      }, 1000); // Adjust timing as needed
-
-      return () => clearTimeout(wordTimer);
-    }
-  }, [isRecording, currentWordIndex, selectedPhrase, phraseWords.length]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0]
@@ -124,8 +104,6 @@ export default function AnalysisPage() {
   const startRecording = async () => {
     try {
       // Reset states
-      setCurrentWordIndex(0);
-      setSelectedPhrase(PHRASES[Math.floor(Math.random() * PHRASES.length)]);
       setRecordingTime(0);
       setRecordedBlob(null);
       setAudioUrl(null);
@@ -153,11 +131,14 @@ export default function AnalysisPage() {
       };
 
       mediaRecorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: 'audio/wav' });
+        // Browsers record webm/ogg/mp4, not WAV; label the file honestly, the backend decodes it with ffmpeg
+        const mimeType = mediaRecorder.mimeType || 'audio/webm';
+        const ext = mimeType.includes('ogg') ? 'ogg' : mimeType.includes('mp4') ? 'm4a' : 'webm';
+        const blob = new Blob(chunksRef.current, { type: mimeType });
         setRecordedBlob(blob);
 
         // Convert to File object for analysis
-        const audioFile = new File([blob], `recording_${Date.now()}.wav`, { type: 'audio/wav' });
+        const audioFile = new File([blob], `recording_${Date.now()}.${ext}`, { type: mimeType });
         setFile(audioFile);
         setAudioUrl(URL.createObjectURL(blob));
 
@@ -204,7 +185,6 @@ export default function AnalysisPage() {
 
     setIsRecording(false);
     setRecordingTime(0);
-    setCurrentWordIndex(0);
   };
 
   const analyzeAudio = async () => {
@@ -363,7 +343,7 @@ export default function AnalysisPage() {
                   <CardHeader>
                     <CardTitle>Upload Audio</CardTitle>
                     <CardDescription>
-                      Upload a WAV file of your voice for analysis. Maximum file size is 10MB.
+                      Upload a WAV file of a sustained &quot;aaah&quot; (3 to 5 seconds, normal pitch). Maximum file size is 10MB.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -402,7 +382,7 @@ export default function AnalysisPage() {
                   <CardHeader>
                     <CardTitle>Record Audio</CardTitle>
                     <CardDescription>
-                      Record your voice directly for analysis. Maximum recording time is 30 seconds.
+                      Record a sustained &quot;aaah&quot; for 3 to 5 seconds. Recording stops automatically at 8 seconds.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -437,24 +417,10 @@ export default function AnalysisPage() {
                           </div>
 
                           <div className="p-6 bg-indigo-50 rounded-lg">
-                            <p className="text-sm text-gray-500 mb-3">Please read the following phrase:</p>
-                            <div className="text-xl font-medium text-center space-y-2">
-                              {phraseWords.map((word, idx) => (
-                                <span
-                                  key={idx}
-                                  className={cn(
-                                    "inline-block mx-1 transition-all duration-300",
-                                    idx === currentWordIndex
-                                      ? "text-indigo-500 font-semibold scale-110"
-                                      : idx < currentWordIndex
-                                        ? "text-gray-400"
-                                        : "text-gray-600"
-                                  )}
-                                >
-                                  {word}
-                                </span>
-                              ))}
-                            </div>
+                            <p className="text-xl font-medium text-center text-gray-700">{VOWEL_INSTRUCTION}</p>
+                            <p className={cn("text-sm text-center mt-3", recordingTime >= 3 ? "text-indigo-500" : "text-gray-500")}>
+                              {recordingTime >= 3 ? "That's enough. You can stop now." : "Keep going..."}
+                            </p>
                           </div>
 
                           <Button
@@ -523,13 +489,13 @@ export default function AnalysisPage() {
                 {/* Simple Result Display */}
                 <div className="space-y-3">
                   <h2 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                    Diagnosis
+                    Screening result
                   </h2>
                   <p className="text-3xl font-semibold text-gray-900 dark:text-white">
                     {result}
                   </p>
                   <p className="text-gray-600 dark:text-gray-400">
-                    Based on voice pattern analysis
+                    Research prototype, not a medical diagnosis. See a doctor if hoarseness lasts more than 2 weeks.
                   </p>
                 </div>
 
