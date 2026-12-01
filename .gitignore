@@ -67,3 +67,4 @@ python_lib/
 /backend/plots/
 /backend/reports/
 __pycache__/
+tsconfig.tsbuildinfo
